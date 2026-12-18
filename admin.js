@@ -14,8 +14,29 @@
   const body = $('#ledger-body');
   const warnings = $('#warnings');
 
+  const ledgerView = $('#ledger-view');
+  const performanceView = $('#performance-view');
+  const ledgerTab = $('#tab-ledger');
+  const performanceTab = $('#tab-performance');
+  const performance = window.ThrillPerformance;
+  let selectedTab = 'ledger';
+
+  function selectTab(tab, focus = false) {
+    selectedTab = tab;
+    const active = tab === 'performance';
+    ledgerView.hidden = active;
+    performanceView.hidden = !active;
+    ledgerTab.setAttribute('aria-selected', String(!active));
+    performanceTab.setAttribute('aria-selected', String(active));
+    ledgerTab.tabIndex = active ? -1 : 0;
+    performanceTab.tabIndex = active ? 0 : -1;
+    if (active) performance.open();
+    if (focus) (active ? performanceTab : ledgerTab).focus();
+  }
+
   let people = [];
   let filtered = [];
+  let sessionGeneration = 0;
 
   const escapeHtml = value => String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -61,9 +82,18 @@
   }
 
   function showLogin() {
+    sessionGeneration += 1;
+    people = [];
+    filtered = [];
+    renderSummary({}, { signups:false, payments:false });
+    body.replaceChildren();
+    renderWarnings([]);
+    $('#generated-at').textContent = '';
     loginView.hidden = false;
     dashboardView.hidden = true;
     logoutButton.hidden = true;
+    performance.reset();
+    selectTab('ledger');
   }
 
   function showDashboard() {
@@ -148,22 +178,27 @@
   }
 
   async function loadData() {
+    const requestGeneration = sessionGeneration;
     refreshButton.disabled = true;
     refreshButton.textContent = 'loading...';
     try {
       const data = await api('/.netlify/functions/admin-data');
+      if (requestGeneration !== sessionGeneration) return;
       people = data.people || [];
       renderSummary(data.summary || {}, data.sources || {});
       renderWarnings(data.warnings || []);
+      performance.renderAudience(data);
       $('#generated-at').textContent = 'generated ' + date(data.generatedAt);
       applyFilters();
       showDashboard();
     } catch (error) {
+      if (requestGeneration !== sessionGeneration) return;
       if (error.status === 401) {
         showLogin();
         return;
       }
       renderWarnings([error.message]);
+      performance.renderAudience(null);
       showDashboard();
     } finally {
       refreshButton.disabled = false;
@@ -228,15 +263,23 @@
   });
 
   logoutButton.addEventListener('click', async () => {
+    showLogin();
     try {
       await api('/.netlify/functions/admin-auth', { method:'DELETE' });
-    } finally {
-      people = [];
-      filtered = [];
-      showLogin();
+    } catch {
+      loginStatus.textContent = 'Logout could not be confirmed. Try again or close the browser.';
     }
   });
 
+  performance.init({ api, onUnauthorized: showLogin, refreshAudience: loadData });
+  ledgerTab.addEventListener('click', () => selectTab('ledger'));
+  performanceTab.addEventListener('click', () => selectTab('performance'));
+  [ledgerTab, performanceTab].forEach(tab => tab.addEventListener('keydown', event => {
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault();
+      selectTab(event.key === 'Home' ? 'ledger' : event.key === 'End' ? 'performance' : selectedTab === 'ledger' ? 'performance' : 'ledger', true);
+    }
+  }));
   refreshButton.addEventListener('click', loadData);
   searchInput.addEventListener('input', applyFilters);
   paymentFilter.addEventListener('change', applyFilters);
