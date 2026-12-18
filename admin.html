@@ -41,6 +41,11 @@
     </section>
 
     <section id="dashboard-view" hidden>
+      <nav class="admin-tabs" role="tablist" aria-label="Founder console">
+        <button id="tab-ledger" role="tab" aria-selected="true" aria-controls="ledger-view" type="button">guest ledger</button>
+        <button id="tab-performance" role="tab" aria-selected="false" aria-controls="performance-view" type="button" tabindex="-1">performance</button>
+      </nav>
+      <section id="ledger-view" role="tabpanel" aria-labelledby="tab-ledger">
       <div class="dashboard-heading">
         <div>
           <p class="eyebrow">private operations</p>
@@ -94,8 +99,159 @@
         </div>
         <p class="ledger-note">Paid/unpaid matching is by email address. A Stripe buyer using a different email from the signup form will appear as a separate paid record.</p>
       </section>
+      </section>
+      <section id="performance-view" role="tabpanel" aria-labelledby="tab-performance" hidden>
+        <div class="dashboard-heading performance-heading">
+          <div>
+            <p class="eyebrow">private operations</p>
+            <h1>performance.</h1>
+            <p class="performance-description">Track event results, ticket progress and the road to $5,000 per owner.</p>
+          </div>
+          <div class="performance-actions">
+            <button id="performance-refresh" class="tiny-button" type="button">refresh data</button>
+            <button id="event-new" class="tiny-button primary-button" type="button" disabled>+ new event</button>
+          </div>
+        </div>
+        <p id="performance-status" class="performance-status" role="status" aria-live="polite"></p>
+        <div class="performance-content">
+          <section class="performance-stats" aria-label="Completed event totals">
+            <article><span>completed events</span><strong id="perf-count">—</strong></article>
+            <article><span>gross revenue</span><strong id="perf-revenue">—</strong></article>
+            <article><span>expenses</span><strong id="perf-expenses">—</strong></article>
+            <article><span>event profit</span><strong id="perf-profit">—</strong></article>
+            <article><span>recorded attendance</span><strong id="perf-attendance">—</strong></article>
+          </section>
+
+          <div class="performance-grid">
+            <section class="performance-panel">
+              <div class="window-bar"><span>next_event.log</span><span id="next-event-status">—</span></div>
+              <div class="performance-panel-inner">
+                <h2 id="next-event-name">No upcoming event</h2>
+                <p class="performance-description" id="next-event-date">Add an event to track its advance sales.</p>
+                <div class="metric-line"><span>advance tickets</span><strong id="next-event-sales">—</strong></div>
+                <progress id="next-event-progress" value="0" max="100" aria-label="Advance ticket sales toward attendance target"></progress>
+                <p class="performance-description" id="next-event-detail"></p>
+                <button id="next-event-edit" class="tiny-button" type="button" hidden>update event</button>
+              </div>
+            </section>
+            <section class="performance-panel">
+              <div class="window-bar"><span>owner_target.log</span><span>4 equal shares</span></div>
+              <div class="performance-panel-inner">
+                <h2>$5,000 / owner</h2>
+                <p class="performance-description">Latest completed event · estimated distribution</p>
+                <div class="metric-line"><strong id="target-owner">—</strong><span id="target-percent">—</span></div>
+                <progress id="owner-progress" value="0" max="5000" aria-label="Estimated owner distribution toward five thousand dollars"></progress>
+                <p class="performance-description" id="target-detail">Add your first completed event to establish the baseline.</p>
+              </div>
+            </section>
+          </div>
+
+          <section class="performance-panel">
+            <div class="window-bar"><span>event_history.csv</span><span id="event-count">0 events</span></div>
+            <div class="performance-panel-inner">
+              <h2>Event history</h2>
+              <p class="performance-description" id="event-empty">No saved events. Add your first completed event or plan the next one.</p>
+              <div class="event-table-wrap" id="event-table-wrap" hidden>
+                <table class="event-table">
+                  <thead><tr><th>event</th><th>status</th><th>tickets / target</th><th>attendance</th><th>new contacts</th><th>marketing / ticket</th><th>revenue</th><th>expenses</th><th>profit</th><th>per owner*</th><th>action</th></tr></thead>
+                  <tbody id="event-history"></tbody>
+                </table>
+              </div>
+              <p class="performance-description">*Estimated equal split after retained cash, excluding personal taxes. Planning and live events are excluded from completed totals. Marketing per ticket is spend divided by tickets sold, not attributed acquisition cost.</p>
+              <div id="event-trend" class="event-trend" hidden>
+                <h3>Attendance trend · completed events</h3>
+                <div id="trend-rows"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="performance-panel" id="event-editor" hidden>
+            <div class="window-bar"><span>event_record.edit</span><span id="event-editor-mode">new</span></div>
+            <div class="performance-panel-inner">
+              <h2 id="event-form-heading" tabindex="-1">New event</h2>
+              <form id="event-form">
+                <fieldset>
+                  <legend>Event details</legend>
+                  <div class="performance-form-grid">
+                    <label>Event name<input name="name" maxlength="100" required></label>
+                    <label>Date<input name="date" type="date"></label>
+                    <label>Venue<input name="venue" maxlength="120"></label>
+                    <label>Status<select name="status"><option value="planning">Planning</option><option value="live">On sale</option><option value="completed">Completed</option></select></label>
+                    <label>Attendance target<input name="target" type="number" min="1" max="1000000" step="1" value="100" required></label>
+                    <label>Actual attendance<input name="attendance" type="number" min="0" max="1000000" step="1" placeholder="Unknown until counted"></label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Sales & audience</legend>
+                  <div class="performance-form-grid">
+                    <label>Advance tickets sold<input name="onlineTickets" type="number" min="0" max="1000000" step="1" value="0" required></label>
+                    <label>Door tickets sold<input name="doorTickets" type="number" min="0" max="1000000" step="1" value="0" required></label>
+                    <label>New opt-in contacts<input name="newContacts" type="number" min="0" max="1000000" step="1" value="0" required></label>
+                    <label>Marketing spend ($)<input name="marketingSpend" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Event finances (USD)</legend>
+                  <p class="performance-description">Enter actual totals so far, net of refunds. Include marketing spend in total expenses. Keep unpaid sponsorship promises out of received revenue.</p>
+                  <div class="performance-form-grid">
+                    <label>Ticket revenue ($)<input name="ticketRevenue" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+                    <label>Sponsorship received ($)<input name="sponsorRevenue" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+                    <label>Other revenue ($)<input name="otherRevenue" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+                    <label>Total expenses ($)<input name="expenses" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+                    <label>Cash to retain ($)<input name="reserve" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+                  </div>
+                </fieldset>
+                <p id="event-form-status" class="performance-status" role="status"></p>
+                <div class="performance-actions">
+                  <button class="tiny-button primary-button" type="submit" id="event-save">save event</button>
+                  <button class="tiny-button" type="button" id="event-cancel">cancel</button>
+                  <button class="tiny-button danger-button" type="button" id="event-delete" hidden>delete event</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="performance-panel">
+            <div class="window-bar"><span>audience_snapshot.log</span><span id="audience-updated">not loaded</span></div>
+            <div class="performance-panel-inner">
+              <h2>Audience snapshot</h2>
+              <p class="performance-description">Live guest ledger totals across the configured sources, not per-event ticket sales.</p>
+              <div class="audience-metrics">
+                <div><span>signup contacts</span><strong id="audience-signups">—</strong></div>
+                <div><span>paid guest records</span><strong id="audience-paid">—</strong></div>
+                <div><span>SMS opt-ins</span><strong id="audience-sms">—</strong></div>
+              </div>
+              <p class="performance-description" id="audience-warning"></p>
+            </div>
+          </section>
+
+          <section class="performance-panel">
+            <div class="window-bar"><span>event_calculator.exe</span><span>scenario / not saved</span></div>
+            <div class="performance-panel-inner">
+              <h2>Run the numbers</h2>
+              <p class="performance-description">Model the next event before agreeing to venue or artist costs. These are projections, not recorded results.</p>
+              <form id="scenario-form" class="performance-form-grid">
+                <label>Paying attendees<input name="tickets" type="number" min="0" max="1000000" step="1" value="100" required></label>
+                <label>Average ticket ($)<input name="price" type="number" min="0" max="100000000" step=".01" value="20" required></label>
+                <label>Sponsorship ($)<input name="sponsor" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+                <label>Other revenue ($)<input name="other" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+                <label>Estimated expenses ($)<input name="cost" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+                <label>Cash to retain ($)<input name="reserve" type="number" min="0" max="100000000" step=".01" value="0" required></label>
+              </form>
+              <div class="scenario-results">
+                <div><span>revenue</span><strong id="scenario-revenue">—</strong></div>
+                <div><span>event profit</span><strong id="scenario-profit">—</strong></div>
+                <div><span>per owner*</span><strong id="scenario-owner">—</strong></div>
+                <div><span>tickets needed for $5k each</span><strong id="scenario-needed">—</strong></div>
+              </div>
+              <p class="performance-description">*Before personal taxes. Required tickets assumes the entered expenses and other revenue remain fixed.</p>
+            </div>
+          </section>
+        </div>
+      </section>
     </section>
   </main>
+  <script src="/admin-performance.js" defer></script>
   <script src="/admin.js" defer></script>
 </body>
 </html>

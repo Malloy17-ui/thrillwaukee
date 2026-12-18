@@ -58,3 +58,23 @@ If someone pays with a different email than they used on the signup form, they a
 ## Limits
 
 The dashboard reads up to 1,000 Brevo contacts and 1,000 recent completed Checkout Sessions per load. It shows a warning if a safety limit is reached.
+
+## Performance tab
+
+The authenticated founder console includes a Performance tab for event records,
+completed-event totals, progress toward attendance and per-owner targets, a guest
+ledger audience snapshot, and a separate scenario calculator.
+
+Event records are entered manually (actuals to date, net of refunds) and persisted
+in the site-scoped Netlify Blobs store `thrillwaukee-admin-performance`. This
+requires the `@netlify/blobs` dependency installed by Netlify at build time; no
+new API key is required. The authenticated endpoint uses strong reads and
+conditional writes to prevent overlapping edits from silently overwriting data.
+
+Add the first completed event through the form after deployment; historical data
+is not automatically imported or committed to the public repository. Enter total
+expenses inclusive of marketing spend, and retained cash separately. The
+per-owner estimate assumes four equal shares before personal taxes, not actual
+payouts or company accounting. Upcoming event figures are not included in
+completed-event totals. The guest ledger snapshot is not a ticket count or a
+per-event payment reconciliation.
