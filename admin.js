@@ -14,24 +14,24 @@
   const body = $('#ledger-body');
   const warnings = $('#warnings');
 
-  const ledgerView = $('#ledger-view');
-  const performanceView = $('#performance-view');
-  const ledgerTab = $('#tab-ledger');
-  const performanceTab = $('#tab-performance');
+  const tabs = ['ledger', 'performance', 'calendar'];
+  const tabElements = Object.fromEntries(tabs.map(tab => [tab, $('#tab-' + tab)]));
+  const tabViews = Object.fromEntries(tabs.map(tab => [tab, $('#' + tab + '-view')]));
   const performance = window.ThrillPerformance;
+  const calendar = window.ThrillContentCalendar;
   let selectedTab = 'ledger';
 
   function selectTab(tab, focus = false) {
     selectedTab = tab;
-    const active = tab === 'performance';
-    ledgerView.hidden = active;
-    performanceView.hidden = !active;
-    ledgerTab.setAttribute('aria-selected', String(!active));
-    performanceTab.setAttribute('aria-selected', String(active));
-    ledgerTab.tabIndex = active ? -1 : 0;
-    performanceTab.tabIndex = active ? 0 : -1;
-    if (active) performance.open();
-    if (focus) (active ? performanceTab : ledgerTab).focus();
+    for (const name of tabs) {
+      const active = name === tab;
+      tabViews[name].hidden = !active;
+      tabElements[name].setAttribute('aria-selected', String(active));
+      tabElements[name].tabIndex = active ? 0 : -1;
+    }
+    if (tab === 'performance') performance.open();
+    if (tab === 'calendar') calendar.open();
+    if (focus) tabElements[tab].focus();
   }
 
   let people = [];
@@ -93,6 +93,7 @@
     dashboardView.hidden = true;
     logoutButton.hidden = true;
     performance.reset();
+    calendar.reset();
     selectTab('ledger');
   }
 
@@ -272,14 +273,19 @@
   });
 
   performance.init({ api, onUnauthorized: showLogin, refreshAudience: loadData });
-  ledgerTab.addEventListener('click', () => selectTab('ledger'));
-  performanceTab.addEventListener('click', () => selectTab('performance'));
-  [ledgerTab, performanceTab].forEach(tab => tab.addEventListener('keydown', event => {
-    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+  calendar.init();
+  tabs.forEach(name => {
+    const tab = tabElements[name];
+    tab.addEventListener('click', () => selectTab(name));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      selectTab(event.key === 'Home' ? 'ledger' : event.key === 'End' ? 'performance' : selectedTab === 'ledger' ? 'performance' : 'ledger', true);
-    }
-  }));
+      const index = tabs.indexOf(selectedTab);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 :
+        (index + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
+      selectTab(tabs[next], true);
+    });
+  });
   refreshButton.addEventListener('click', loadData);
   searchInput.addEventListener('input', applyFilters);
   paymentFilter.addEventListener('change', applyFilters);

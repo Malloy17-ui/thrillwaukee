@@ -44,6 +44,7 @@
       <nav class="admin-tabs" role="tablist" aria-label="Founder console">
         <button id="tab-ledger" role="tab" aria-selected="true" aria-controls="ledger-view" type="button">guest ledger</button>
         <button id="tab-performance" role="tab" aria-selected="false" aria-controls="performance-view" type="button" tabindex="-1">performance</button>
+        <button id="tab-calendar" role="tab" aria-selected="false" aria-controls="calendar-view" type="button" tabindex="-1">content calendar</button>
       </nav>
       <section id="ledger-view" role="tabpanel" aria-labelledby="tab-ledger">
       <div class="dashboard-heading">
@@ -249,9 +250,36 @@
           </section>
         </div>
       </section>
+      <section id="calendar-view" role="tabpanel" aria-labelledby="tab-calendar" hidden>
+        <div class="dashboard-heading calendar-heading">
+          <div>
+            <p class="eyebrow">weekly content schedule</p>
+            <h1>content calendar.</h1>
+            <p class="calendar-subtitle">One filming session. Two Instagram posts on each of the other six days.</p>
+          </div>
+          <button id="calendar-download" class="tiny-button primary-button" type="button">download reminders (.ics)</button>
+        </div>
+        <div class="calendar-content">
+          <section class="calendar-panel" aria-label="Weekly content calendar">
+            <div class="window-bar"><span>weekly_schedule.ics</span><span>central time</span></div>
+            <div class="calendar-week-header">
+              <div>
+                <h2 id="calendar-week-label">This week</h2>
+                <p id="calendar-next" class="calendar-next">Next reminder loading…</p>
+              </div>
+              <span class="calendar-repeat">repeats weekly</span>
+            </div>
+            <div id="calendar-days" class="calendar-days"></div>
+          </section>
+          <p class="calendar-note">Posting times are starting points. Adjust after checking Thrillwaukee’s Instagram Insights for actual follower activity.</p>
+          <p class="calendar-note">Download and import the reminders into your calendar app once for recurring alerts. This page does not send notifications or publish posts.</p>
+          <p id="calendar-status" class="performance-status" role="status"></p>
+        </div>
+      </section>
     </section>
   </main>
   <script src="/admin-performance.js" defer></script>
+  <script src="/admin-calendar.js" defer></script>
   <script src="/admin.js" defer></script>
 </body>
 </html>
