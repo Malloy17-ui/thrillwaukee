@@ -78,3 +78,16 @@ per-owner estimate assumes four equal shares before personal taxes, not actual
 payouts or company accounting. Upcoming event figures are not included in
 completed-event totals. The guest ledger snapshot is not a ticket count or a
 per-event payment reconciliation.
+
+## Content calendar
+
+The Content Calendar tab shows the recurring weekly team schedule in America/Chicago
+time: Sunday 1–4 PM filming, 9 AM posts Monday through Saturday, and 7 PM
+(Monday–Thursday) or 9 PM (Friday–Saturday) evening posts. Dates and the next
+reminder reflect the current Chicago week. These times are starting points; adjust
+the constants in admin-calendar.js after reviewing the team's Instagram Insights.
+
+The optional .ics download imports 13 weekly recurring events with ten-minute
+calendar alarms. Actual alerts depend on the calendar application and its settings.
+The page does not send notifications or publish posts. No API or external
+connection is needed for this tab.
