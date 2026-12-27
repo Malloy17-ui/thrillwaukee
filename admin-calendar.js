@@ -7,7 +7,7 @@
   // All values are local Chicago wall clock times, independent of the viewer's device timezone.
   const schedule = DAY_NAMES.map((day, index) => ({
     day,
-    slots: index === 6
+    slots: index === 4
       ? [{start:13*60, end:16*60, title:'Film content', kind:'film'}]
       : [
         {start:9*60, end:9*60+10, title:'Post on Instagram', kind:'morning'},
